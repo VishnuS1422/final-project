@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Sales Growth Trend Analysis System"/>
+    <title>{% block title %}Sales Growth Trend Analysis{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Sidebar Navigation ──────────────────────────────────── -->
+{% if session.user_id %}
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="brand-text">
+            <span class="brand-title">SalesIQ</span>
+            <span class="brand-sub">Analytics Platform</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a href="{{ url_for('main.index') }}"
+           class="nav-link-item {% if request.endpoint == 'main.index' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-label">Data</div>
+        <a href="{{ url_for('main.sales_report') }}"
+           class="nav-link-item {% if request.endpoint == 'main.sales_report' %}active{% endif %}">
+            <i class="bi bi-table"></i><span>Sales Report</span>
+        </a>
+        <a href="{{ url_for('main.add_sale_page') }}"
+           class="nav-link-item {% if request.endpoint == 'main.add_sale_page' %}active{% endif %}">
+            <i class="bi bi-plus-circle"></i><span>Add Sale</span>
+        </a>
+
+        <div class="nav-section-label mt-auto">Account</div>
+        <a href="{{ url_for('main.logout') }}" class="nav-link-item text-danger-soft">
+            <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-user">
+        <div class="user-avatar">{{ session.username[0]|upper }}</div>
+        <div class="user-info">
+            <span class="user-name">{{ session.username }}</span>
+            <span class="user-role">Analyst</span>
+        </div>
+    </div>
+</aside>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+{% endif %}
+
+<!-- ── Main Content ─────────────────────────────────────────── -->
+<div class="{% if session.user_id %}main-wrapper{% endif %}">
+
+    {% if session.user_id %}
+    <!-- Topbar -->
+    <header class="topbar">
+        <button class="topbar-toggle" onclick="toggleSidebar()">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="topbar-breadcrumb">
+            {% block breadcrumb %}{% endblock %}
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-date">
+                <i class="bi bi-calendar3"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show custom-alert" role="alert">
+            <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Page content -->
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    // Live date in topbar
+    const el = document.getElementById('currentDate');
+    if (el) {
+        el.textContent = new Date().toLocaleDateString('en-US', {
+            weekday:'short', year:'numeric', month:'short', day:'numeric'
+        });
+    }
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

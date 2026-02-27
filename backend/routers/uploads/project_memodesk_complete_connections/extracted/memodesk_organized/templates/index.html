@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — MemoDesk{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mt-1">
+
+  <!-- Stat Cards -->
+  <div class="col-6 col-xl-3">
+    <div class="stat-card stat-total">
+      <div class="stat-icon"><i class="bi bi-files"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Memos</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card stat-sent">
+      <div class="stat-icon"><i class="bi bi-send-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats.sent }}</div>
+        <div class="stat-label">Sent</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card stat-draft">
+      <div class="stat-icon"><i class="bi bi-pencil-square"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats.draft }}</div>
+        <div class="stat-label">Drafts</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card stat-urgent">
+      <div class="stat-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats.urgent }}</div>
+        <div class="stat-label">Urgent</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Memos Table -->
+  <div class="col-12 col-xl-8">
+    <div class="card-panel">
+      <div class="panel-header">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Memos</span>
+        <a href="{{ url_for('memos') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table memo-table mb-0">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>To</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for memo in recent %}
+            <tr class="memo-row" onclick="window.location='{{ url_for('view_memo', memo_id=memo.id) }}'">
+              <td class="memo-title">{{ memo.title }}</td>
+              <td class="text-muted small">{{ memo.to_field }}</td>
+              <td><span class="badge badge-priority-{{ memo.priority }}">{{ memo.priority|title }}</span></td>
+              <td><span class="badge badge-status-{{ memo.status }}">{{ memo.status|title }}</span></td>
+              <td class="text-muted small">{{ memo.date }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No memos yet. <a href="{{ url_for('new_memo') }}">Create one!</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="col-12 col-xl-4">
+    <div class="card-panel">
+      <div class="panel-header"><span><i class="bi bi-lightning-fill me-2"></i>Quick Actions</span></div>
+      <div class="quick-actions">
+        <a href="{{ url_for('new_memo') }}" class="quick-action-btn">
+          <i class="bi bi-plus-circle-fill"></i>
+          <div>
+            <strong>New Memo</strong>
+            <small>Compose a new memo</small>
+          </div>
+        </a>
+        <a href="{{ url_for('memos') }}?status=draft" class="quick-action-btn">
+          <i class="bi bi-pencil-fill"></i>
+          <div>
+            <strong>View Drafts</strong>
+            <small>{{ stats.draft }} pending draft(s)</small>
+          </div>
+        </a>
+        <a href="{{ url_for('memos') }}?priority=urgent" class="quick-action-btn">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <div>
+            <strong>Urgent Memos</strong>
+            <small>{{ stats.urgent }} urgent item(s)</small>
+          </div>
+        </a>
+        <a href="{{ url_for('departments') }}" class="quick-action-btn">
+          <i class="bi bi-building-fill"></i>
+          <div>
+            <strong>Departments</strong>
+            <small>Manage departments</small>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

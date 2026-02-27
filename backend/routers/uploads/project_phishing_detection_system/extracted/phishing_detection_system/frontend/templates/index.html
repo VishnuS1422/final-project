@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Phishing Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h1>PhishGuard Pro</h1>
+                </div>
+                <div class="subtitle">
+                    Hybrid Phishing & Fake Website Detection System
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- System Info Banner -->
+            <div class="info-banner">
+                <div class="info-item">
+                    <i class="fas fa-brain"></i>
+                    <div>
+                        <strong>AI-Powered</strong>
+                        <span>Random Forest ML</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-rules"></i>
+                    <div>
+                        <strong>Rule-Based</strong>
+                        <span>Expert Analysis</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-globe"></i>
+                    <div>
+                        <strong>WHOIS Check</strong>
+                        <span>Domain Age Verification</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-database"></i>
+                    <div>
+                        <strong>Threat Profiling</strong>
+                        <span>Database Logging</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- URL Analysis Form -->
+            <div class="analysis-card">
+                <h2>Analyze URL for Phishing Risk</h2>
+                <p class="card-description">
+                    Enter a URL to analyze its safety using our hybrid detection system
+                </p>
+                
+                <form id="analysisForm" class="url-form">
+                    <div class="input-group">
+                        <i class="fas fa-link input-icon"></i>
+                        <input 
+                            type="text" 
+                            id="urlInput" 
+                            placeholder="Enter URL (e.g., https://example.com)" 
+                            required
+                        >
+                        <button type="submit" id="analyzeBtn" class="btn-primary">
+                            <i class="fas fa-search"></i>
+                            Analyze URL
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Example URLs -->
+                <div class="examples">
+                    <span class="example-label">Try examples:</span>
+                    <button class="example-btn" onclick="setExample('https://www.google.com')">Legitimate</button>
+                    <button class="example-btn" onclick="setExample('http://paypal-verify-account.tk/login.php')">Suspicious</button>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing URL...</p>
+                <div class="loading-steps">
+                    <div class="step active">Extracting features</div>
+                    <div class="step">Checking domain age</div>
+                    <div class="step">Running ML model</div>
+                    <div class="step">Computing risk score</div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section" style="display: none;">
+                
+                <!-- Risk Score Card -->
+                <div class="result-card risk-card">
+                    <h3>Risk Assessment</h3>
+                    
+                    <!-- Risk Meter -->
+                    <div class="risk-meter">
+                        <div class="risk-score-display">
+                            <div id="riskScore" class="risk-score">--</div>
+                            <div class="risk-label" id="riskLabel">--</div>
+                        </div>
+                        
+                        <div class="meter-container">
+                            <div class="meter-bar">
+                                <div id="meterFill" class="meter-fill"></div>
+                            </div>
+                            <div class="meter-labels">
+                                <span>0</span>
+                                <span>Low</span>
+                                <span>Medium</span>
+                                <span>High</span>
+                                <span>100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- URL Display -->
+                    <div class="analyzed-url">
+                        <strong>Analyzed URL:</strong>
+                        <div id="analyzedUrl" class="url-display">--</div>
+                    </div>
+                </div>
+
+                <!-- Detection Details -->
+                <div class="result-card details-card">
+                    <h3><i class="fas fa-info-circle"></i> Detection Details</h3>
+                    
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-chart-line"></i>
+                                Rule-Based Score
+                            </div>
+                            <div id="ruleScore" class="detail-value">--</div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-robot"></i>
+                                ML Probability
+                            </div>
+                            <div id="mlProb" class="detail-value">--</div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-calendar"></i>
+                                Domain Age
+                            </div>
+                            <div id="domainAge" class="detail-value">--</div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-lock"></i>
+                                HTTPS Status
+                            </div>
+                            <div id="httpsStatus" class="detail-value">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Factors -->
+                <div class="result-card factors-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Risk Factors</h3>
+                    <div id="riskFactors" class="risk-factors-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Database Status -->
+                <div id="dbStatus" class="db-status" style="display: none;">
+                    <i class="fas fa-check-circle"></i>
+                    Threat profile saved to database for security monitoring
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">An error occurred</span>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 PhishGuard Pro - Hybrid Phishing Detection System</p>
+                <p class="tech-stack">
+                    <i class="fab fa-python"></i> Python Flask + 
+                    <i class="fas fa-brain"></i> Random Forest ML + 
+                    <i class="fas fa-database"></i> SQLite
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

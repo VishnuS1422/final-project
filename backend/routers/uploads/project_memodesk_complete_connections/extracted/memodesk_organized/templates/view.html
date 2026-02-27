@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ memo.title }} — MemoDesk{% endblock %}
+{% block page_title %}View Memo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-12 col-xl-9">
+
+    <!-- Action Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <a href="{{ url_for('memos') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>All Memos
+      </a>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('edit_memo', memo_id=memo.id) }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <form method="POST" action="{{ url_for('delete_memo', memo_id=memo.id) }}" onsubmit="return confirmDelete()">
+          <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Memo Paper -->
+    <div class="memo-paper">
+
+      <!-- Header -->
+      <div class="memo-paper-header">
+        <div class="memo-paper-brand">ACME Corporation</div>
+        <div class="memo-paper-label">MEMORANDUM</div>
+      </div>
+
+      <!-- Meta Fields -->
+      <div class="memo-meta-grid">
+        <div class="meta-row">
+          <span class="meta-key">TO:</span>
+          <span class="meta-val">{{ memo.to_field }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">FROM:</span>
+          <span class="meta-val">{{ memo.from_field }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">DATE:</span>
+          <span class="meta-val">{{ memo.date }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">RE:</span>
+          <span class="meta-val">{{ memo.re_field }}</span>
+        </div>
+      </div>
+
+      <hr class="memo-divider"/>
+
+      <!-- Body -->
+      <div class="memo-body-text">
+        {% for para in memo.body.split('\n') %}
+          {% if para.strip() %}
+            <p>{{ para }}</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- Footer badges -->
+      <div class="memo-paper-footer">
+        <span class="badge badge-priority-{{ memo.priority }} me-2">{{ memo.priority|title }} Priority</span>
+        <span class="badge badge-status-{{ memo.status }}">{{ memo.status|title }}</span>
+        <span class="ms-auto text-muted small">Created: {{ memo.created_at }}</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

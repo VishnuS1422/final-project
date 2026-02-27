@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}Add Sale — SalesIQ{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('main.index') }}" class="bc-item">Dashboard</a>
+<i class="bi bi-chevron-right bc-sep"></i>
+<span class="bc-item active">Add Sale</span>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-7">
+
+        <div class="form-page-card">
+            <div class="form-page-header">
+                <div class="form-header-icon"><i class="bi bi-plus-circle-fill"></i></div>
+                <div>
+                    <h4 class="form-page-title">New Sales Record</h4>
+                    <p class="form-page-sub">Fill in the details below to log a transaction</p>
+                </div>
+            </div>
+
+            <!-- Alert area -->
+            <div id="alertArea"></div>
+
+            <form id="saleForm" novalidate>
+                <div class="row g-3">
+
+                    <!-- Order ID -->
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Order ID
+                                <span class="label-badge">Auto-generated if blank</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-hash input-icon"></i>
+                                <input type="text" name="order_id" id="orderId"
+                                       class="form-input-custom"
+                                       placeholder="e.g. ORD-2024-099" maxlength="50"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Date -->
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Order Date <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-calendar3 input-icon"></i>
+                                <input type="date" name="order_date" id="orderDate"
+                                       class="form-input-custom" required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Name -->
+                    <div class="col-12">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Product Name <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-box-seam input-icon"></i>
+                                <input type="text" name="product_name" id="productName"
+                                       class="form-input-custom"
+                                       placeholder="e.g. MacBook Pro 16" required maxlength="150"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Category <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-tag input-icon"></i>
+                                <select name="category" id="category" class="form-input-custom form-select-custom" required>
+                                    <option value="">— Select Category —</option>
+                                    <option>Electronics</option>
+                                    <option>Furniture</option>
+                                    <option>Books</option>
+                                    <option>Clothing</option>
+                                    <option>Sports</option>
+                                    <option>Home & Garden</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Region -->
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Region <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-geo-alt input-icon"></i>
+                                <select name="region" id="region" class="form-input-custom form-select-custom" required>
+                                    <option value="">— Select Region —</option>
+                                    <option>North</option>
+                                    <option>South</option>
+                                    <option>East</option>
+                                    <option>West</option>
+                                    <option>Central</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales Amount -->
+                    <div class="col-md-4">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Sales Amount ($) <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-currency-dollar input-icon"></i>
+                                <input type="number" name="sales_amount" id="salesAmount"
+                                       class="form-input-custom"
+                                       placeholder="0.00" min="0" step="0.01" required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="col-md-4">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Quantity <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-123 input-icon"></i>
+                                <input type="number" name="quantity" id="quantity"
+                                       class="form-input-custom"
+                                       placeholder="1" min="1" required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profit -->
+                    <div class="col-md-4">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Profit ($) <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-graph-up input-icon"></i>
+                                <input type="number" name="profit" id="profit"
+                                       class="form-input-custom"
+                                       placeholder="0.00" step="0.01" required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profit margin indicator -->
+                    <div class="col-12">
+                        <div id="marginIndicator" class="margin-indicator" style="display:none">
+                            <span class="margin-label">Profit Margin:</span>
+                            <span class="margin-value" id="marginValue">—</span>
+                            <div class="margin-bar"><div class="margin-fill" id="marginFill"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-12 d-flex gap-3 mt-2">
+                        <button type="submit" class="btn-form-primary flex-grow-1" id="submitBtn">
+                            <i class="bi bi-check2-circle me-2"></i>Save Sale Record
+                        </button>
+                        <button type="reset" class="btn-form-secondary" onclick="clearForm()">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <!-- Recent adds preview -->
+        <div class="form-page-card mt-4">
+            <div class="chart-card-header">
+                <div>
+                    <h6 class="chart-title">Recent Sales</h6>
+                    <p class="chart-subtitle">Last 5 records added</p>
+                </div>
+                <a href="{{ url_for('main.sales_report') }}" class="btn-link-custom">View All →</a>
+            </div>
+            <div id="recentSales">
+                <div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Set today's date as default ─────────────────────────────
+document.getElementById('orderDate').valueAsDate = new Date();
+
+// ── Profit margin live calculator ───────────────────────────
+function calcMargin() {
+    const sales  = parseFloat(document.getElementById('salesAmount').value) || 0;
+    const profit = parseFloat(document.getElementById('profit').value) || 0;
+    const ind    = document.getElementById('marginIndicator');
+    if (sales > 0) {
+        const pct = (profit / sales * 100).toFixed(1);
+        document.getElementById('marginValue').textContent = pct + '%';
+        document.getElementById('marginFill').style.width = Math.min(pct, 100) + '%';
+        document.getElementById('marginFill').style.background =
+            pct >= 30 ? '#10b981' : pct >= 15 ? '#f59e0b' : '#ef4444';
+        ind.style.display = 'flex';
+    } else {
+        ind.style.display = 'none';
+    }
+}
+document.getElementById('salesAmount').addEventListener('input', calcMargin);
+document.getElementById('profit').addEventListener('input', calcMargin);
+
+// ── Form submission via Fetch API ───────────────────────────
+document.getElementById('saleForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn  = document.getElementById('submitBtn');
+    const area = document.getElementById('alertArea');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving…';
+
+    const form   = e.target;
+    const fields = ['order_id','order_date','product_name','category','region',
+                    'sales_amount','quantity','profit'];
+    const payload = {};
+    fields.forEach(f => payload[f] = form.querySelector(`[name="${f}"]`)?.value || '');
+
+    try {
+        const res  = await fetch('/api/add-sale', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+
+        if (json.success) {
+            area.innerHTML = `<div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle me-2"></i>${json.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+            form.reset();
+            document.getElementById('orderDate').valueAsDate = new Date();
+            document.getElementById('marginIndicator').style.display = 'none';
+            loadRecentSales();
+        } else {
+            const errs = (json.errors || [json.message]).join('<br>');
+            area.innerHTML = `<div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-circle me-2"></i>${errs}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+        }
+    } catch (err) {
+        area.innerHTML = `<div class="alert alert-danger">Network error. Please retry.</div>`;
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Save Sale Record';
+    }
+});
+
+function clearForm() {
+    document.getElementById('alertArea').innerHTML = '';
+    document.getElementById('marginIndicator').style.display = 'none';
+    document.getElementById('orderDate').valueAsDate = new Date();
+}
+
+// ── Load recent sales ───────────────────────────────────────
+async function loadRecentSales() {
+    try {
+        const res  = await fetch('/api/get-sales?page=1&per_page=5');
+        const json = await res.json();
+        if (!json.success || !json.data.length) {
+            document.getElementById('recentSales').innerHTML =
+                '<p class="text-muted text-center py-3">No sales yet.</p>';
+            return;
+        }
+        const rows = json.data.map(s => `
+            <div class="recent-sale-row">
+                <div class="rs-id">${s.order_id}</div>
+                <div class="rs-product">${s.product_name}</div>
+                <div class="rs-amount">$${parseFloat(s.sales_amount).toFixed(2)}</div>
+                <div class="rs-date">${s.order_date}</div>
+            </div>`).join('');
+        document.getElementById('recentSales').innerHTML =
+            `<div class="recent-sales-list">${rows}</div>`;
+    } catch {}
+}
+loadRecentSales();
+</script>
+{% endblock %}

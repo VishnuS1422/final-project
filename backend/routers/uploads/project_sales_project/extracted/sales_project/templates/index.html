@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — SalesIQ{% endblock %}
+
+{% block breadcrumb %}
+<span class="bc-item active"><i class="bi bi-speedometer2 me-1"></i>Dashboard</span>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── KPI Cards ───────────────────────────────────────────── -->
+<div class="row g-4 mb-4" id="kpiRow">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card" data-kpi="total_sales">
+            <div class="kpi-icon" style="--c:#6366f1"><i class="bi bi-currency-dollar"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Total Sales</span>
+                <span class="kpi-value" id="kpiTotalSales">—</span>
+                <span class="kpi-sub" id="kpiSalesSub">Loading…</span>
+            </div>
+            <div class="kpi-sparkline">
+                <canvas id="sparkSales" height="40"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card" data-kpi="total_profit">
+            <div class="kpi-icon" style="--c:#10b981"><i class="bi bi-piggy-bank"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Total Profit</span>
+                <span class="kpi-value" id="kpiTotalProfit">—</span>
+                <span class="kpi-sub" id="kpiProfitSub">Loading…</span>
+            </div>
+            <div class="kpi-sparkline">
+                <canvas id="sparkProfit" height="40"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card" data-kpi="yoy_growth">
+            <div class="kpi-icon" style="--c:#f59e0b"><i class="bi bi-trending-up"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">YoY Growth</span>
+                <span class="kpi-value" id="kpiGrowth">—</span>
+                <span class="kpi-sub">Year-over-Year</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card" data-kpi="total_orders">
+            <div class="kpi-icon" style="--c:#ec4899"><i class="bi bi-bag-check"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Total Orders</span>
+                <span class="kpi-value" id="kpiOrders">—</span>
+                <span class="kpi-sub" id="kpiOrdersSub">Loading…</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Loading Skeleton (hidden after load) ──────────────────── -->
+<div id="loadingState" class="text-center py-5">
+    <div class="spinner-grow text-primary me-2" role="status"></div>
+    <div class="spinner-grow text-success me-2" style="animation-delay:.15s" role="status"></div>
+    <div class="spinner-grow text-warning" style="animation-delay:.3s" role="status"></div>
+    <p class="mt-3 text-muted">Crunching your data…</p>
+</div>
+
+<!-- ── Charts Grid ───────────────────────────────────────────── -->
+<div id="chartsSection" style="display:none">
+
+    <!-- Row 1: Sales Trend + Moving Average -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Monthly Sales Trend</h6>
+                        <p class="chart-subtitle">Revenue & profit over time</p>
+                    </div>
+                    <div class="chart-badge">Sales</div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Moving Average</h6>
+                        <p class="chart-subtitle">3-month rolling window</p>
+                    </div>
+                    <div class="chart-badge">Trend</div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="movingAvgChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Region + Category -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Region Performance</h6>
+                        <p class="chart-subtitle">Sales distribution by region</p>
+                    </div>
+                    <div class="chart-badge">Geo</div>
+                </div>
+                <div class="chart-wrapper chart-wrapper-sm">
+                    <canvas id="regionChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Category Profitability</h6>
+                        <p class="chart-subtitle">Sales & profit by category</p>
+                    </div>
+                    <div class="chart-badge">Cat</div>
+                </div>
+                <div class="chart-wrapper chart-wrapper-sm">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Top Products + MoM Growth -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Top 5 Products</h6>
+                        <p class="chart-subtitle">Highest revenue generators</p>
+                    </div>
+                    <div class="chart-badge">Products</div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Month-over-Month Growth %</h6>
+                        <p class="chart-subtitle">Percentage change vs prior month</p>
+                    </div>
+                    <div class="chart-badge">Growth</div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="momGrowthChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 4: Forecast -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="chart-card chart-card-accent">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">6-Month Sales Forecast</h6>
+                        <p class="chart-subtitle">Linear regression prediction — historical vs projected</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div id="forecastBadge" class="chart-badge forecast-badge">AI Forecast</div>
+                        <span id="r2Score" class="r2-badge"></span>
+                    </div>
+                </div>
+                <div class="chart-wrapper chart-wrapper-lg">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+                <!-- Forecast table -->
+                <div class="forecast-table-wrap mt-3">
+                    <table class="forecast-table" id="forecastTable">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Predicted Sales</th>
+                                <th>vs Last Actual</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forecastTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 5: Yearly Comparison -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div>
+                        <h6 class="chart-title">Yearly Sales Comparison</h6>
+                        <p class="chart-subtitle">Year-over-year performance</p>
+                    </div>
+                    <div class="chart-badge">YoY</div>
+                </div>
+                <div class="chart-wrapper chart-wrapper-sm">
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /chartsSection -->
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}Sales Report — SalesIQ{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('main.index') }}" class="bc-item">Dashboard</a>
+<i class="bi bi-chevron-right bc-sep"></i>
+<span class="bc-item active">Sales Report</span>
+{% endblock %}
+
+{% block content %}
+
+<!-- Controls bar -->
+<div class="report-controls mb-4">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="report-count">
+            <i class="bi bi-database me-1"></i>
+            <strong>{{ total }}</strong> records total
+        </div>
+        <div class="input-wrapper report-search">
+            <i class="bi bi-search input-icon"></i>
+            <input type="text" id="tableSearch" class="form-input-custom"
+                   placeholder="Filter by product, region…" oninput="filterTable()"/>
+        </div>
+    </div>
+    <a href="{{ url_for('main.add_sale_page') }}" class="btn-form-primary">
+        <i class="bi bi-plus-circle me-2"></i>Add Sale
+    </a>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content modal-custom">
+            <div class="modal-header-custom">
+                <h5 class="modal-title-custom"><i class="bi bi-pencil me-2"></i>Edit Sale Record</h5>
+                <button type="button" class="btn-close-custom" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="editAlert"></div>
+                <form id="editForm">
+                    <input type="hidden" id="editId"/>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Order ID</label>
+                            <div class="input-wrapper"><i class="bi bi-hash input-icon"></i>
+                                <input type="text" id="eOrderId" class="form-input-custom" maxlength="50"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Order Date</label>
+                            <div class="input-wrapper"><i class="bi bi-calendar3 input-icon"></i>
+                                <input type="date" id="eOrderDate" class="form-input-custom"/>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-custom">Product Name</label>
+                            <div class="input-wrapper"><i class="bi bi-box-seam input-icon"></i>
+                                <input type="text" id="eProductName" class="form-input-custom" maxlength="150"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Category</label>
+                            <div class="input-wrapper"><i class="bi bi-tag input-icon"></i>
+                                <select id="eCategory" class="form-input-custom form-select-custom">
+                                    <option>Electronics</option><option>Furniture</option>
+                                    <option>Books</option><option>Clothing</option>
+                                    <option>Sports</option><option>Home & Garden</option><option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Region</label>
+                            <div class="input-wrapper"><i class="bi bi-geo-alt input-icon"></i>
+                                <select id="eRegion" class="form-input-custom form-select-custom">
+                                    <option>North</option><option>South</option>
+                                    <option>East</option><option>West</option><option>Central</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Sales Amount ($)</label>
+                            <div class="input-wrapper"><i class="bi bi-currency-dollar input-icon"></i>
+                                <input type="number" id="eSalesAmount" class="form-input-custom" step="0.01" min="0"/>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Quantity</label>
+                            <div class="input-wrapper"><i class="bi bi-123 input-icon"></i>
+                                <input type="number" id="eQuantity" class="form-input-custom" min="1"/>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Profit ($)</label>
+                            <div class="input-wrapper"><i class="bi bi-graph-up input-icon"></i>
+                                <input type="number" id="eProfit" class="form-input-custom" step="0.01"/>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer-custom">
+                <button data-bs-dismiss="modal" class="btn-form-secondary">Cancel</button>
+                <button onclick="saveEdit()" class="btn-form-primary">
+                    <i class="bi bi-check2-circle me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px">
+        <div class="modal-content modal-custom p-4 text-center">
+            <div class="delete-icon mb-3"><i class="bi bi-trash3"></i></div>
+            <h5 class="chart-title mb-2">Delete Record?</h5>
+            <p class="text-muted mb-4">This action cannot be undone.</p>
+            <input type="hidden" id="deleteId"/>
+            <div class="d-flex gap-3 justify-content-center">
+                <button data-bs-dismiss="modal" class="btn-form-secondary">Cancel</button>
+                <button onclick="confirmDelete()" class="btn-delete-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data table -->
+<div class="chart-card">
+    <div class="table-responsive">
+        <table class="data-table" id="salesTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Region</th>
+                    <th>Sales ($)</th>
+                    <th>Qty</th>
+                    <th>Profit ($)</th>
+                    <th>Margin</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="salesTbody">
+                {% for s in sales %}
+                {% set margin = (s.profit / s.sales_amount * 100) if s.sales_amount else 0 %}
+                <tr data-search="{{ s.product_name|lower }} {{ s.region|lower }} {{ s.category|lower }} {{ s.order_id|lower }}">
+                    <td class="text-muted">{{ loop.index + ((page-1)*20) }}</td>
+                    <td><span class="order-id-badge">{{ s.order_id }}</span></td>
+                    <td>{{ s.order_date }}</td>
+                    <td class="product-cell" title="{{ s.product_name }}">{{ s.product_name }}</td>
+                    <td><span class="cat-badge cat-{{ s.category|lower|replace(' ','_') }}">{{ s.category }}</span></td>
+                    <td><span class="region-badge">{{ s.region }}</span></td>
+                    <td class="fw-600">${{ "%.2f"|format(s.sales_amount) }}</td>
+                    <td>{{ s.quantity }}</td>
+                    <td class="profit-cell">${{ "%.2f"|format(s.profit) }}</td>
+                    <td>
+                        <div class="margin-pill">
+                            <div class="margin-pill-fill" style="width:{{ [margin,100]|min }}%"></div>
+                            <span>{{ "%.0f"|format(margin) }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-action edit"
+                                    onclick="openEdit({{ s.id }}, '{{ s.order_id }}', '{{ s.order_date }}', '{{ s.product_name }}', '{{ s.category }}', '{{ s.region }}', {{ s.sales_amount }}, {{ s.quantity }}, {{ s.profit }})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn-action delete" onclick="openDelete({{ s.id }})">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="11" class="text-center py-5 text-muted">No sales records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination-wrap">
+        <nav>
+            <ul class="pagination-custom">
+                {% if page > 1 %}
+                <li><a href="?page={{ page - 1 }}"><i class="bi bi-chevron-left"></i></a></li>
+                {% endif %}
+                {% for p in range(1, total_pages + 1) %}
+                <li class="{% if p == page %}active{% endif %}">
+                    <a href="?page={{ p }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                {% if page < total_pages %}
+                <li><a href="?page={{ page + 1 }}"><i class="bi bi-chevron-right"></i></a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Filter table client-side ───────────────────────────────
+function filterTable() {
+    const q = document.getElementById('tableSearch').value.toLowerCase();
+    document.querySelectorAll('#salesTbody tr[data-search]').forEach(row => {
+        row.style.display = row.dataset.search.includes(q) ? '' : 'none';
+    });
+}
+
+// ── Edit modal ─────────────────────────────────────────────
+function openEdit(id, oid, date, product, category, region, sales, qty, profit) {
+    document.getElementById('editId').value         = id;
+    document.getElementById('eOrderId').value       = oid;
+    document.getElementById('eOrderDate').value     = date;
+    document.getElementById('eProductName').value   = product;
+    document.getElementById('eCategory').value      = category;
+    document.getElementById('eRegion').value        = region;
+    document.getElementById('eSalesAmount').value   = sales;
+    document.getElementById('eQuantity').value      = qty;
+    document.getElementById('eProfit').value        = profit;
+    document.getElementById('editAlert').innerHTML  = '';
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+
+async function saveEdit() {
+    const id   = document.getElementById('editId').value;
+    const data = {
+        order_id:     document.getElementById('eOrderId').value,
+        order_date:   document.getElementById('eOrderDate').value,
+        product_name: document.getElementById('eProductName').value,
+        category:     document.getElementById('eCategory').value,
+        region:       document.getElementById('eRegion').value,
+        sales_amount: document.getElementById('eSalesAmount').value,
+        quantity:     document.getElementById('eQuantity').value,
+        profit:       document.getElementById('eProfit').value,
+    };
+    try {
+        const res  = await fetch(`/api/update-sale/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(data),
+        });
+        const json = await res.json();
+        if (json.success) {
+            location.reload();
+        } else {
+            const errs = (json.errors || [json.message]).join('<br>');
+            document.getElementById('editAlert').innerHTML =
+                `<div class="alert alert-danger">${errs}</div>`;
+        }
+    } catch {
+        document.getElementById('editAlert').innerHTML =
+            '<div class="alert alert-danger">Network error.</div>';
+    }
+}
+
+// ── Delete modal ───────────────────────────────────────────
+function openDelete(id) {
+    document.getElementById('deleteId').value = id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+async function confirmDelete() {
+    const id = document.getElementById('deleteId').value;
+    try {
+        const res  = await fetch(`/api/delete-sale/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) location.reload();
+    } catch {}
+}
+</script>
+{% endblock %}
